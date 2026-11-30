@@ -1,0 +1,23 @@
+# R2 文件记录恢复扩展（独立 Worker）
+# 部署前填写原版使用的 D1 database_id、R2 bucket_name 和你的域名。
+# 本配置不会修改主 Worker 的 wrangler.toml。
+
+name = "imgbed-r2-recovery"
+main = "index.js"
+compatibility_date = "2026-11-30"
+workers_dev = false
+
+# 将此 Worker 挂载到原站独立路径，复用同域 admin_session Cookie。
+# 请将 example.com 替换为原版 ImgBed 的域名。
+routes = [
+  { pattern = "example.com/__r2-recovery*", zone_name = "example.com" }
+]
+
+[[d1_databases]]
+binding = "img_d1"
+database_name = "填写原版 D1 数据库名称"
+database_id = "填写原版 D1 database_id"
+
+[[r2_buckets]]
+binding = "img_r2"
+bucket_name = "填写原版 R2 bucket 名称"
