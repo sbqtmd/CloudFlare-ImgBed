@@ -78,7 +78,7 @@ async function authorize(request, env) {
   });
 
   if (!result.authorized) {
-    const pathname = new URL(request.url).pathname;
+    const pathname = new URL(request.url).pathname.toLowerCase();
     const acceptsHtml = request.headers.get('Accept')?.includes('text/html');
     if ((pathname === BASE_PATH || pathname === BASE_PATH + '/') && acceptsHtml) {
       return {
@@ -318,7 +318,7 @@ a:hover{background:#1d4ed8}
 <div class="icon" aria-hidden="true">!</div>
 <h1>需要管理员权限</h1>
 <p>本扩展程序需要管理员权限。<br>请登录后台后，刷新本页。</p>
-<a href="/admin" target="_blank" rel="noopener noreferrer">后台登录入口（点击打开链接）</a>
+<a href="/adminLogin" target="_blank" rel="noopener noreferrer">后台登录入口（点击打开链接）</a>
 </main>
 </body>
 </html>`;
@@ -439,7 +439,7 @@ export default {
     if (!auth.ok) return auth.response;
 
     const url = new URL(request.url);
-    const pathname = url.pathname;
+    const pathname = url.pathname.toLowerCase();
     if (pathname === BASE_PATH || pathname === BASE_PATH + '/') {
       return new Response(PAGE, {
         headers: {
