@@ -4,7 +4,7 @@ import { addFileToIndex } from "../utils/indexManager.js";
 import { getDatabase } from '../utils/databaseAdapter.js';
 import { resolveFileExt } from '../utils/mimeTypes.js';
 import { isUploadFormatAllowed } from '../utils/uploadFormat.js';
-import { autoTagUploadedFile } from '../utils/ai/uploadTags.js';
+import { analyzeUploadedImage } from '../utils/ai/uploadAnalysis.js';
 export { isExtValid, resolveFileExt } from '../utils/mimeTypes.js';
 
 // 统一的响应创建函数
@@ -51,22 +51,22 @@ export function generateShortId(length = 8) {
     return result;
 }
 
+export async function getUploadIpMetadata(ip, securityConfig) {
+    const { recordUploadIp, ipQuery } = securityConfig.upload;
+    if (!recordUploadIp || !ip) return {};
+
+    const metadata = { UploadIP: ip };
+    if (ipQuery?.enabled && ipQuery.channel === 'customApi') {
+        metadata.UploadAddress = await queryIpLocation(ip, ipQuery.customApi);
+    }
+    return metadata;
+}
+
 const UNKNOWN_IP_ADDRESS = '未知';
 
-// 获取IP地址
-export async function getIPAddress(env, ip, securityConfig = null) {
-    if (!env || !ip) return UNKNOWN_IP_ADDRESS;
-
+async function queryIpLocation(ip, customApi) {
     try {
-        const config = securityConfig || await fetchSecurityConfig(env);
-        const ipQuery = config?.upload?.ipQuery;
-
-        if (!ipQuery?.enabled || ipQuery.channel !== 'customApi') {
-            return UNKNOWN_IP_ADDRESS;
-        }
-
-        const customApi = ipQuery.customApi || {};
-        if (!customApi.url) {
+        if (!customApi?.url) {
             return UNKNOWN_IP_ADDRESS;
         }
 
@@ -387,8 +387,8 @@ export async function endUpload(context, fileId, metadata) {
     // 更新文件索引（索引更新时会自动计算容量统计）
     await addFileToIndex(context, fileId, metadata);
 
-    // 自动标签属于上传后的后台增强任务，任何失败都不得改变上传结果。
-    await autoTagUploadedFile(context, fileId, metadata);
+    // 上传成功后在后台生成标签和图片描述。
+    await analyzeUploadedImage(context, fileId, metadata);
 }
 
 // 从 request 中解析 ip 地址
