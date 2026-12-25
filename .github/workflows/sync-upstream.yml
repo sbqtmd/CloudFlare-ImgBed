@@ -6,7 +6,8 @@ permissions:
   issues: write
 
 on:
-  # 仅保留手动触发；不再定时自动同步上游
+  schedule:
+    - cron: "0 0 * * *" # every day
   workflow_dispatch:
     inputs:
       confirm_breaking_update:
@@ -74,10 +75,10 @@ jobs:
             echo
             echo "The upstream synchronization step could not be completed. If the upstream workflow files changed recently, GitHub may pause automatic synchronization that includes workflow changes. The issue may also be related to Actions or synchronization permissions in this fork."
             echo
-            echo "建议先检查冲突和权限，不要直接覆盖当前 Fork 的自定义修改。"
+            echo "建议先在 GitHub 页面手动执行一次 **Sync fork**，确认 Actions 具有读写权限后，再重新运行本工作流。"
             echo
-            echo "Review conflicts and permissions first; do not overwrite custom changes in this fork."
+            echo "Please manually use **Sync fork** on GitHub, confirm that Actions has read and write permissions, and then rerun this workflow."
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "[Error] 上游同步未能完成。请先检查冲突和权限，不要直接执行可能覆盖自定义修改的同步操作。"
-          echo "[Error] The upstream sync could not be completed. Review conflicts and permissions before taking any action that could overwrite custom changes."
+          echo "[Error] 上游同步未能完成。若上游近期修改了 workflow 文件，请先在 GitHub 页面手动执行一次 Sync Fork，然后重新运行本工作流。"
+          echo "[Error] The upstream sync could not be completed. If the upstream workflow files changed recently, manually run Sync Fork on GitHub and then rerun this workflow."
           exit 1
